@@ -1,3 +1,4 @@
+mod message_proccessing;
 mod file_handler;
 use file_handler::{BaseFile, FileHandler};
 
