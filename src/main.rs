@@ -1,6 +1,7 @@
 mod message_proccessing;
-mod file_handler;
-use file_handler::{BaseFile, FileHandler};
+mod file;
+
+use crate::file::handler::{FileHandler, BaseFile};
 
 use std::path::Path;
 
