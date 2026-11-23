@@ -1,0 +1,34 @@
+use rdkafka::config::ClientConfig;
+use rdkafka::consumer::{Consumer, StreamConsumer};
+use rdkafka::message::Message;
+
+use crate::config::kafka::Config;
+use crate::kafka::error::ConsumerError;
+
+pub async fn run(config: &Config) -> Result<(), ConsumerError> {
+    let mut client_config = ClientConfig::new();
+    client_config
+        .set("bootstrap.servers", &config.brokers)
+        .set("group.id", &config.group_id)
+        .set("auto.offset.reset", &config.auto_offset_reset)
+        .set(
+            "enable.auto.commit",
+            if config.enable_auto_commit {
+                "true"
+            } else {
+                "false"
+            },
+        );
+
+    let consumer: StreamConsumer = client_config.create()?;
+    let topics_refrenses: Vec<&str> = config.topics.iter().map(|t| t.as_str()).collect();
+    consumer.subscribe(&topics_refrenses)?;
+
+    loop {
+        let message = consumer.recv().await?;
+        let payload = message.payload().unwrap_or(&[]);
+        let text = std::str::from_utf8(payload)?;
+
+        println!("Received message: {text}");
+    }
+}
