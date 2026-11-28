@@ -1,11 +1,13 @@
 mod config;
 mod file;
 mod kafka;
+mod log;
 mod message;
 mod rabbit_mq;
 use tokio::{self, runtime::Runtime};
 
 fn main() {
+    env_logger::init();
     let rt = Runtime::new().unwrap();
 
     let config = match config::kafka::Config::from_value(

@@ -7,6 +7,8 @@ pub enum ConsumerError {
     Kafka(KafkaError),
     File(FileError),
     Utf8(str::Utf8Error),
+    JsonParsingError(serde_json::Error),
+    InvalidType,
     EmptyPayload,
 }
 
@@ -16,6 +18,8 @@ impl fmt::Display for ConsumerError {
             ConsumerError::Kafka(e) => write!(f, "Kafka error: {e}"),
             ConsumerError::Utf8(e) => write!(f, "Invalid UTF-8 payload: {e}"),
             ConsumerError::File(e) => write!(f, "File error: {e}"),
+            ConsumerError::JsonParsingError(e) => write!(f, "json parsing erorr: {e}"),
+            ConsumerError::InvalidType => write!(f, "Message type is Invalid"),
             ConsumerError::EmptyPayload => write!(f, "Message payload is empty"),
         }
     }
@@ -38,5 +42,11 @@ impl From<std::str::Utf8Error> for ConsumerError {
 impl From<FileError> for ConsumerError {
     fn from(e: FileError) -> Self {
         ConsumerError::File(e)
+    }
+}
+
+impl From<serde_json::Error> for ConsumerError {
+    fn from(value: serde_json::Error) -> Self {
+        ConsumerError::JsonParsingError(value)
     }
 }

@@ -4,9 +4,12 @@ use rdkafka::message::Message;
 
 use crate::config::kafka::Config;
 use crate::kafka::error::ConsumerError;
+use crate::log::{LogType, logging};
+use crate::message::handle_incoming_message;
 
 pub async fn run(config: &Config) -> Result<(), ConsumerError> {
     let mut client_config = ClientConfig::new();
+    //TODO : change hard code configuration
     client_config
         .set("bootstrap.servers", &config.brokers)
         .set("group.id", &config.group_id)
@@ -27,8 +30,18 @@ pub async fn run(config: &Config) -> Result<(), ConsumerError> {
     loop {
         let message = consumer.recv().await?;
         let payload = message.payload().unwrap_or(&[]);
-        let text = std::str::from_utf8(payload)?;
+        let raw_message = std::str::from_utf8(payload)?;
+        match handle_incoming_message(raw_message) {
+            Ok(()) => (),
+            Err(err) => logging(
+                format!("something went wrong during handling message: {err}").as_str(),
+                LogType::ERROR,
+            ),
+        }
 
-        println!("Received message: {text}");
+        logging(
+            format!("Received message: {raw_message}").as_str(),
+            LogType::INFO,
+        );
     }
 }
