@@ -1,4 +1,4 @@
-use crate::file::error::FileError;
+use crate::{file::error::FileError, kafka::error::ConsumerError::JsonParsingError};
 use rdkafka::error::KafkaError;
 use std::{fmt, str};
 
@@ -10,6 +10,19 @@ pub enum ConsumerError {
     JsonParsingError(serde_json::Error),
     InvalidType,
     EmptyPayload,
+}
+
+impl ConsumerError {
+    pub fn is_permanent(&self) -> bool {
+        match self {
+            ConsumerError::File(file_error) => file_error.is_permanent(),
+            JsonParsingError(_)
+            | ConsumerError::Utf8(_)
+            | ConsumerError::InvalidType
+            | ConsumerError::EmptyPayload => true,
+            _ => false,
+        }
+    }
 }
 
 impl fmt::Display for ConsumerError {
