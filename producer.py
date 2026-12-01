@@ -44,6 +44,43 @@ messages = [
     },
     # 7. Malformed JSON string
     "{ broken_json",
+    # 8. minio links
+    {
+        "type" : "file_path",
+        "path" : "Bobby_Fischer_Teaches_Chess_by_Bobby_Fischer.pdf",
+    },
+    {
+        "type" : "file_path",
+        "path" : "13260867-Forcing Chess Moves Charles Hertan-git.ir.pdf",
+    },
+    {
+        "type" : "file_path",
+        "path" : "3587472-Dvoretskyas endgame manual DvoreAkij Mark-git.ir.pdf",
+    },
+    {
+        "type" : "file_path",
+        "path" : "3591882-Chess Structures A Grandmaster Guide Standard Patterns and Plans Explained Mauricio Flores Rios-git.ir.pdf",
+    },
+    {
+        "type" : "file_path",
+        "path" : "5618989-Winning Chess Tactics Yasser Seirawan-git.ir.epub",
+    },
+    {
+        "type" : "file_path",
+        "path" : "5618989-Winning Chess Tactics Yasser Seirawan-git.ir.pdf",
+    },
+    {
+        "type" : "file_path",
+        "path" : "658512-Think Like a Grandmaster Alexander Kotov-git.ir.pdf",
+    },
+    {
+        "type" : "file_path",
+        "path" : "659115-The Amateurs Mind Jeremy Silman-git.ir.pdf",
+    },
+    {
+        "type" : "file_path",
+        "path" : "726506-Silmans Complete Endgame Course From Beginner To Master Jeremy Silman-git.ir.pdf",
+    },
 ]
 
 def acked(err, msg):

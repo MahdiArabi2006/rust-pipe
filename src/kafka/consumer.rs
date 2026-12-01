@@ -31,7 +31,7 @@ pub async fn run(config: &Config) -> Result<(), ConsumerError> {
         let message = consumer.recv().await?;
         let payload = message.payload().unwrap_or(&[]);
         let raw_message = std::str::from_utf8(payload)?;
-        match handle_incoming_message(raw_message) {
+        match handle_incoming_message(raw_message).await {
             Ok(()) => {
                 if let Err(error) =
                     consumer.commit_message(&message, rdkafka::consumer::CommitMode::Async)

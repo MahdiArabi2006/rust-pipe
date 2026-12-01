@@ -3,10 +3,12 @@ mod file;
 mod kafka;
 mod log;
 mod message;
+mod minio;
 mod rabbit_mq;
 use tokio::{self, runtime::Runtime};
 
 fn main() {
+    let _ = dotenvy::dotenv();
     env_logger::init();
     let rt = Runtime::new().unwrap();
 
