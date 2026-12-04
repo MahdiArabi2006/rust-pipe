@@ -1,3 +1,4 @@
+use crate::message::message::MAX_PAYLOAD_SIZE;
 use std::{fmt, str};
 
 #[derive(Debug)]
@@ -7,6 +8,7 @@ pub enum MessageError {
     InvalidCsvFormat,
     InvalidType,
     EmptyPayload,
+    PayloadTooLarge(usize),
 }
 
 impl fmt::Display for MessageError {
@@ -17,6 +19,12 @@ impl fmt::Display for MessageError {
             MessageError::InvalidCsvFormat => write!(f, "Invalid csv payload"),
             MessageError::InvalidType => write!(f, "Message type is Invalid"),
             MessageError::EmptyPayload => write!(f, "Message payload is empty"),
+            MessageError::PayloadTooLarge(len) => {
+                write!(
+                    f,
+                    "payload too large. max : {MAX_PAYLOAD_SIZE}, current payload size : {len}"
+                )
+            }
         }
     }
 }

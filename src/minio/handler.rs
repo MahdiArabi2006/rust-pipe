@@ -1,4 +1,5 @@
 use crate::config::minio::MinioConfig;
+use crate::message::message::MAX_DOWNLOAD_SIZE;
 use crate::minio::error::MinioError;
 use aws_config::Region;
 use aws_sdk_s3::Client;
@@ -67,6 +68,10 @@ impl MinioHandler {
         while let Some(chunk) = resp.body.try_next().await? {
             file.write_all(&chunk).await?;
             total_bytes += chunk.len() as u64;
+            if total_bytes > MAX_DOWNLOAD_SIZE {
+                let _ = tokio::fs::remove_file(dest_path).await;
+                return Err(MinioError::FileTooLarge());
+            }
         }
 
         file.flush().await?;

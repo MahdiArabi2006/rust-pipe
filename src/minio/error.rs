@@ -1,3 +1,4 @@
+use crate::message::message::MAX_DOWNLOAD_SIZE;
 use aws_sdk_s3::error::SdkError;
 use aws_sdk_s3::operation::get_object::GetObjectError;
 use aws_sdk_s3::operation::put_object::PutObjectError;
@@ -10,6 +11,7 @@ pub enum MinioError {
     GetObject(String),
     PutObject(String),
     Stream(String),
+    FileTooLarge(),
 }
 
 impl MinioError {
@@ -19,6 +21,7 @@ impl MinioError {
             MinioError::GetObject(_) => false,
             MinioError::PutObject(_) => false,
             MinioError::Stream(_) => false,
+            MinioError::FileTooLarge() => true,
         }
     }
 }
@@ -30,6 +33,10 @@ impl fmt::Display for MinioError {
             MinioError::GetObject(msg) => write!(f, "MinIO get_object error: {msg}"),
             MinioError::PutObject(msg) => write!(f, "MinIO put_object error: {msg}"),
             MinioError::Stream(msg) => write!(f, "MinIO stream error: {msg}"),
+            MinioError::FileTooLarge() => write!(
+                f,
+                "file is too large! max allowed size: {MAX_DOWNLOAD_SIZE}"
+            ),
         }
     }
 }

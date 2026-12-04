@@ -9,8 +9,11 @@ use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
+
 static SEQUENCE_COUNTER: AtomicU64 = AtomicU64::new(0);
 
+pub const MAX_PAYLOAD_SIZE: usize = 100 * 1024 * 1024; // 100MB
+pub const MAX_DOWNLOAD_SIZE: u64 = 500 * 1024 * 1024;
 /*
 incoming message : {
     type : file_path,
@@ -71,6 +74,10 @@ pub async fn process_path(
 pub fn write_to_disk(payload: String, extension: String) -> Result<(), PipelineError> {
     if payload.trim().is_empty() {
         return Err(MessageError::EmptyPayload.into());
+    }
+
+    if payload.len() > MAX_PAYLOAD_SIZE {
+        return Err(MessageError::PayloadTooLarge(payload.len()).into());
     }
 
     match extension.as_str() {
