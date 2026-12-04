@@ -12,7 +12,7 @@ fn main() {
     env_logger::init();
     let rt = Runtime::new().unwrap();
 
-    let config = match config::kafka::Config::from_value(
+    let kafka_config = match config::kafka::Config::from_value(
         "localhost:9092".to_string(),
         "pipleine-consumer".to_string(),
         vec!["test".to_string()],
@@ -20,16 +20,34 @@ fn main() {
         false,
     ) {
         Ok(conf) => conf,
-        Err(_) => panic!("config errro"),
+        Err(err) => panic!("kafka config errro: {}", err),
+    };
+
+    let rabbitmq_config = match config::rabbitmq::RabbitmqConfig::from_env() {
+        Ok(conf) => conf,
+        Err(err) => panic!("rabbitmq config errro: {}", err),
     };
 
     rt.block_on(async move {
-        let handle = tokio::spawn(async move {
-            match kafka::consumer::run(&config).await {
+        let kafka_handle = tokio::spawn(async move {
+            match kafka::consumer::run(kafka_config).await {
                 Ok(()) => (),
-                Err(error) => println!("{}", error),
+                Err(error) => log::logging(
+                    format!("Kafka Consumer Error: {}", error).as_str(),
+                    log::LogType::ERROR,
+                ),
             };
         });
-        handle.await.unwrap();
+
+        let rabbitmq_handle = tokio::spawn(async move {
+            match rabbit_mq::consumer::run(rabbitmq_config).await {
+                Ok(_) => (),
+                Err(error) => log::logging(
+                    format!("RabbitMQ Consumer Error: {}", error).as_str(),
+                    log::LogType::ERROR,
+                ),
+            }
+        });
+        let _ = tokio::join!(kafka_handle, rabbitmq_handle);
     });
 }

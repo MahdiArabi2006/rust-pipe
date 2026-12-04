@@ -7,13 +7,13 @@ use crate::kafka::error::ConsumerError;
 use crate::log::{LogType, logging};
 use crate::message::handle_incoming_message;
 
-pub async fn run(config: &Config) -> Result<(), ConsumerError> {
+pub async fn run(config: Config) -> Result<(), ConsumerError> {
     let mut client_config = ClientConfig::new();
     //TODO : change hard code configuration
     client_config
-        .set("bootstrap.servers", &config.brokers)
-        .set("group.id", &config.group_id)
-        .set("auto.offset.reset", &config.auto_offset_reset)
+        .set("bootstrap.servers", config.brokers)
+        .set("group.id", config.group_id)
+        .set("auto.offset.reset", config.auto_offset_reset)
         .set(
             "enable.auto.commit",
             if config.enable_auto_commit {

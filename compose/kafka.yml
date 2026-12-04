@@ -2,7 +2,7 @@ services:
   broker:
     image: apache/kafka:latest
     hostname: broker
-    container_name: broker
+    container_name: kafka-broker
     ports:
       - "9092:9092"
     volumes:
