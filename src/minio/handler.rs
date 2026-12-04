@@ -1,9 +1,8 @@
 use crate::config::minio::MinioConfig;
 use crate::minio::error::MinioError;
 use aws_config::Region;
-use aws_sdk_s3::config::{Credentials, SharedCredentialsProvider};
-use aws_sdk_s3::primitives::ByteStream;
 use aws_sdk_s3::Client;
+use aws_sdk_s3::config::{Credentials, SharedCredentialsProvider};
 use std::path::Path;
 use tokio::fs::{self, File};
 use tokio::io::AsyncWriteExt;
@@ -15,13 +14,8 @@ pub struct MinioHandler {
 
 impl MinioHandler {
     pub fn new(config: &MinioConfig) -> Self {
-        let creds: Credentials = Credentials::new(
-            &config.access_key,
-            &config.secret_key,
-            None,
-            None,
-            "minio",
-        );
+        let creds: Credentials =
+            Credentials::new(&config.access_key, &config.secret_key, None, None, "minio");
 
         let s3_config = aws_sdk_s3::Config::builder()
             .behavior_version_latest()
@@ -72,21 +66,5 @@ impl MinioHandler {
 
         file.flush().await?;
         Ok(total_bytes)
-    }
-
-    pub async fn upload_from_file(&self, key: &str, source_path: &Path) -> Result<(), MinioError> {
-        let body = ByteStream::from_path(source_path)
-            .await
-            .map_err(|e| MinioError::Stream(e.to_string()))?;
-
-        self.client
-            .put_object()
-            .bucket(&self.default_bucket)
-            .key(key)
-            .body(body)
-            .send()
-            .await?;
-
-        Ok(())
     }
 }
