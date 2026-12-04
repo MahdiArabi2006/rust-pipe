@@ -1,5 +1,7 @@
 use std::env;
 
+use crate::config::error::ConfigError;
+
 #[derive(Debug, Clone)]
 pub struct RabbitmqConfig {
     pub url: String,
@@ -8,7 +10,7 @@ pub struct RabbitmqConfig {
 }
 
 impl RabbitmqConfig {
-    pub fn from_env() -> Result<Self, String> {
+    pub fn from_env() -> Result<Self, ConfigError> {
         let host = env::var("RABBITMQ_HOST").unwrap_or_else(|_| "127.0.0.1".to_string());
         let port = env::var("RABBITMQ_AMQP_PORT").unwrap_or_else(|_| "5672".to_string());
         let user = env::var("RABBITMQ_USER").unwrap_or_else(|_| "guest".to_string());

@@ -3,11 +3,13 @@ use rdkafka::consumer::{Consumer, StreamConsumer};
 use rdkafka::message::Message;
 
 use crate::config::kafka::Config;
-use crate::kafka::error::ConsumerError;
+use crate::error::PipelineError;
+use crate::kafka::error::Kafka_Error;
 use crate::log::{LogType, logging};
-use crate::message::handle_incoming_message;
+use crate::message::error::MessageError;
+use crate::message::message::handle_incoming_message;
 
-pub async fn run(config: Config) -> Result<(), ConsumerError> {
+pub async fn run(config: Config) -> Result<(), PipelineError> {
     let mut client_config = ClientConfig::new();
     //TODO : change hard code configuration
     client_config
@@ -23,14 +25,18 @@ pub async fn run(config: Config) -> Result<(), ConsumerError> {
             },
         );
 
-    let consumer: StreamConsumer = client_config.create()?;
+    let consumer: StreamConsumer = client_config.create().map_err(Kafka_Error::from)?;
     let topics_refrenses: Vec<&str> = config.topics.iter().map(|t| t.as_str()).collect();
-    consumer.subscribe(&topics_refrenses)?;
+    consumer
+        .subscribe(&topics_refrenses)
+        .map_err(Kafka_Error::from)?;
 
     loop {
-        let message = consumer.recv().await?;
-        let payload = message.payload().unwrap_or(&[]);
-        let raw_message = std::str::from_utf8(payload)?;
+        let message = consumer.recv().await.map_err(Kafka_Error::from)?;
+        let payload = message
+            .payload()
+            .ok_or_else(|| MessageError::EmptyPayload)?;
+        let raw_message = std::str::from_utf8(payload).map_err(MessageError::from)?;
         match handle_incoming_message(raw_message).await {
             Ok(()) => {
                 if let Err(error) =

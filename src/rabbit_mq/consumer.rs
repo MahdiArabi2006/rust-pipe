@@ -1,6 +1,6 @@
 use crate::config::rabbitmq::RabbitmqConfig;
 use crate::log::{LogType, logging};
-use crate::message::handle_incoming_message;
+use crate::message::message::handle_incoming_message;
 use crate::rabbit_mq::error::RabbitmqError;
 use futures_lite::StreamExt;
 use lapin::{

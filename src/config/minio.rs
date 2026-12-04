@@ -1,3 +1,5 @@
+use crate::config::error::ConfigError;
+
 #[derive(Debug, Clone)]
 pub struct MinioConfig {
     pub endpoint_url: String,
@@ -8,7 +10,7 @@ pub struct MinioConfig {
 }
 
 impl MinioConfig {
-    pub fn from_env() -> Result<Self, std::env::VarError> {
+    pub fn from_env() -> Result<Self, ConfigError> {
         Ok(Self {
             endpoint_url: std::env::var("MINIO_ENDPOINT")
                 .unwrap_or_else(|_| "http://localhost:9000".to_string()),

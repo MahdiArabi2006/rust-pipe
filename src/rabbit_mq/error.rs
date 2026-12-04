@@ -6,8 +6,6 @@ pub enum RabbitmqError {
     Channel(String),
     QueueDeclare(String),
     Consume(String),
-    Ack(String),
-    Nack(String),
     InvalidUtf8(std::string::FromUtf8Error),
 }
 
@@ -27,8 +25,6 @@ impl fmt::Display for RabbitmqError {
             Self::Channel(msg) => write!(f, "RabbitMQ channel error: {msg}"),
             Self::QueueDeclare(msg) => write!(f, "RabbitMQ queue declare error: {msg}"),
             Self::Consume(msg) => write!(f, "RabbitMQ consume error: {msg}"),
-            Self::Ack(msg) => write!(f, "RabbitMQ ack error: {msg}"),
-            Self::Nack(msg) => write!(f, "RabbitMQ nack error: {msg}"),
             Self::InvalidUtf8(err) => write!(f, "RabbitMQ payload UTF-8 error: {err}"),
         }
     }

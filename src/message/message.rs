@@ -1,9 +1,10 @@
+use crate::config::error::ConfigError;
 use crate::config::minio;
+use crate::error::PipelineError;
 use crate::file::error::FileError;
-use crate::kafka::error;
+use crate::message::error::MessageError;
 use crate::minio::handler;
-use serde::de::DeserializeOwned;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use std::fs;
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -40,8 +41,8 @@ pub fn generate_new_path(extension: String) -> PathBuf {
     path
 }
 
-pub async fn process_path(path: PathBuf) -> Result<(), error::ConsumerError> {
-    let minio_config = minio::MinioConfig::from_env()?;
+pub async fn process_path(path: PathBuf) -> Result<(), PipelineError> {
+    let minio_config = minio::MinioConfig::from_env().map_err(ConfigError::from)?;
     let minio_handler = handler::MinioHandler::new(&minio_config);
 
     let key = path.to_string_lossy();
@@ -50,23 +51,7 @@ pub async fn process_path(path: PathBuf) -> Result<(), error::ConsumerError> {
     Ok(())
 }
 
-pub fn process_json<T>(payload: String) -> Result<(), error::ConsumerError>
-where
-    T: DeserializeOwned + Serialize,
-{
-    // TODo : we just write in disk.. why we implement file parsers?
-
-    Ok(())
-}
-
-pub fn process_csv<T>(payload: String) -> Result<(), error::ConsumerError>
-where
-    T: DeserializeOwned + Serialize,
-{
-    Ok(())
-}
-
-pub fn write_to_disk(payload: String, extension: String) -> Result<(), error::ConsumerError> {
+pub fn write_to_disk(payload: String, extension: String) -> Result<(), PipelineError> {
     let path: PathBuf = generate_new_path(extension);
     if let Some(parent) = path.parent() {
         if !parent.as_os_str().is_empty() {
@@ -77,28 +62,19 @@ pub fn write_to_disk(payload: String, extension: String) -> Result<(), error::Co
     Ok(())
 }
 
-async fn message_proccessing(message: IncomingMessage) -> Result<(), error::ConsumerError>
-// where
-//     T: DeserializeOwned + Serialize,
-{
+async fn message_proccessing(message: IncomingMessage) -> Result<(), PipelineError> {
     match message {
         IncomingMessage::FilePath { path } => process_path(path).await,
-        IncomingMessage::Json { payload } => {
-            write_to_disk(payload, "json".to_string())
-            //process_json::<T>(payload)
-        }
-        IncomingMessage::Csv { payload } => {
-            write_to_disk(payload, "csv".to_string())
-            //process_csv::<T>(payload)
-        }
+        IncomingMessage::Json { payload } => write_to_disk(payload, "json".to_string()),
+        IncomingMessage::Csv { payload } => write_to_disk(payload, "csv".to_string()),
     }
 }
 
-pub async fn handle_incoming_message(raw_message: &str) -> Result<(), error::ConsumerError>
-// where
-//     T: DeserializeOwned + Serialize,
-{
-    let parsed: IncomingMessage = serde_json::from_str(raw_message)?;
+pub async fn handle_incoming_message(raw_message: &str) -> Result<(), PipelineError> {
+    let value: serde_json::Value =
+        serde_json::from_str(raw_message).map_err(|e| MessageError::JsonParsingError(e))?;
+    let parsed: IncomingMessage =
+        serde_json::from_value(value).map_err(|_| MessageError::InvalidType)?;
     let _ = message_proccessing(parsed).await?;
     Ok(())
 }

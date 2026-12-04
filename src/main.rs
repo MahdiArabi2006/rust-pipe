@@ -5,6 +5,7 @@ mod log;
 mod message;
 mod minio;
 mod rabbit_mq;
+mod error;
 use tokio::{self, runtime::Runtime};
 
 fn main() {

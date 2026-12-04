@@ -5,6 +5,7 @@ use std::io::{self, Read};
 use std::path::Path;
 
 use super::error::FileError;
+use crate::log::{LogType, logging};
 
 fn file_to_string(path: &Path) -> Result<String, io::Error> {
     let mut file: File = File::open(path)?;
@@ -60,10 +61,14 @@ impl<'a, T: Serialize> FileHandler for BaseFile<'a, T> {
                 return Ok(());
             }
             Err(err) => {
-                println!(
-                    "Can't load file from {} due to: {}",
-                    self.path.display(),
-                    err
+                logging(
+                    format!(
+                        "Can't load file from {} due to: {}",
+                        self.path.display(),
+                        err
+                    )
+                    .as_str(),
+                    LogType::ERROR,
                 );
                 return Err(FileError::from(err));
             }

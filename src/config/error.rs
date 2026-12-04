@@ -1,3 +1,4 @@
+use std::env::VarError;
 use std::fmt;
 
 #[derive(Debug)]
@@ -5,6 +6,7 @@ pub enum ConfigError {
     EmptyValue(&'static str),
     InvalidBool { key: &'static str, value: String },
     InvalidOffsetReset(String),
+    Var(VarError),
 }
 
 impl fmt::Display for ConfigError {
@@ -25,8 +27,17 @@ impl fmt::Display for ConfigError {
                     "invalid KAFKA_AUTO_OFFSET_RESET '{val}' (expected 'earliest' or 'latest')"
                 )
             }
+            ConfigError::Var(error) => {
+                write!(f, "Invalid environment variable error: {error}")
+            }
         }
     }
 }
 
 impl std::error::Error for ConfigError {}
+
+impl From<VarError> for ConfigError {
+    fn from(error: VarError) -> Self {
+        ConfigError::Var(error)
+    }
+}
