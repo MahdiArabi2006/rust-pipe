@@ -69,6 +69,24 @@ pub async fn process_path(
 }
 
 pub fn write_to_disk(payload: String, extension: String) -> Result<(), PipelineError> {
+    if payload.trim().is_empty() {
+        return Err(MessageError::EmptyPayload.into());
+    }
+
+    match extension.as_str() {
+        "json" => {
+            serde_json::from_str::<serde_json::Value>(&payload)
+                .map_err(|e| MessageError::JsonParsingError(e))?;
+        }
+        "csv" => {
+            let lines: Vec<&str> = payload.lines().collect();
+            if lines.is_empty() || lines[0].trim().is_empty() {
+                return Err(MessageError::InvalidCsvFormat.into());
+            }
+        }
+        _ => {}
+    }
+
     let path: PathBuf = generate_unique_filename(&extension);
     if let Some(parent) = path.parent() {
         if !parent.as_os_str().is_empty() {

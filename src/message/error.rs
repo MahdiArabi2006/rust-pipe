@@ -4,6 +4,7 @@ use std::{fmt, str};
 pub enum MessageError {
     Utf8(str::Utf8Error),
     JsonParsingError(serde_json::Error),
+    InvalidCsvFormat,
     InvalidType,
     EmptyPayload,
 }
@@ -13,6 +14,7 @@ impl fmt::Display for MessageError {
         match self {
             MessageError::Utf8(e) => write!(f, "Invalid UTF-8 payload: {e}"),
             MessageError::JsonParsingError(e) => write!(f, "json parsing erorr: {e}"),
+            MessageError::InvalidCsvFormat => write!(f, "Invalid csv payload"),
             MessageError::InvalidType => write!(f, "Message type is Invalid"),
             MessageError::EmptyPayload => write!(f, "Message payload is empty"),
         }
