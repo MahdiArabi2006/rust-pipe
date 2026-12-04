@@ -6,8 +6,8 @@ mod log;
 mod message;
 mod minio;
 mod rabbit_mq;
-use tokio::{self, runtime::Runtime};
 use std::sync::Arc;
+use tokio::{self, runtime::Runtime};
 
 fn main() {
     let _ = dotenvy::dotenv();
@@ -20,13 +20,7 @@ fn main() {
     };
     let minio_handler = Arc::new(minio::handler::MinioHandler::new(&minio_config));
 
-    let kafka_config = match config::kafka::Config::from_value(
-        "localhost:9092".to_string(),
-        "pipleine-consumer".to_string(),
-        vec!["test".to_string()],
-        "earliest".to_string(),
-        false,
-    ) {
+    let kafka_config = match config::kafka::KafkaConfig::form_env() {
         Ok(conf) => conf,
         Err(err) => panic!("kafka config errro: {}", err),
     };

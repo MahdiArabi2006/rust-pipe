@@ -2,7 +2,7 @@ use rdkafka::config::ClientConfig;
 use rdkafka::consumer::{Consumer, StreamConsumer};
 use rdkafka::message::Message;
 
-use crate::config::kafka::Config;
+use crate::config::kafka::KafkaConfig;
 use crate::error::PipelineError;
 use crate::kafka::error::Kafka_Error;
 use crate::log::{LogType, logging};
@@ -11,7 +11,7 @@ use crate::message::message::handle_incoming_message;
 use crate::minio::handler::MinioHandler;
 use std::sync::Arc;
 
-pub async fn run(config: Config, minio_handler: Arc<MinioHandler>) -> Result<(), PipelineError> {
+pub async fn run(config: KafkaConfig, minio_handler: Arc<MinioHandler>) -> Result<(), PipelineError> {
     let mut client_config = ClientConfig::new();
     //TODO : change hard code configuration
     client_config

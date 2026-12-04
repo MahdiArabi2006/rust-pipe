@@ -1,7 +1,7 @@
 use crate::config::error::ConfigError;
 use std::env;
 
-pub struct Config {
+pub struct KafkaConfig {
     pub brokers: String,
     pub group_id: String,
     pub topics: Vec<String>,
@@ -17,7 +17,7 @@ fn get_value_from_env(key: &str, default: String) -> String {
     return value;
 }
 
-impl Config {
+impl KafkaConfig {
     pub fn form_env() -> Result<Self, ConfigError> {
         let brokers = get_value_from_env("KAFKA_BROKERS", "localhost:9092".to_string());
         if brokers.trim().is_empty() {
@@ -30,7 +30,7 @@ impl Config {
             return Err(ConfigError::EmptyValue("KAFKA_GROUP_ID"));
         }
 
-        let raw_topics = get_value_from_env("KAFKA_TOPICS", "events".to_string());
+        let raw_topics = get_value_from_env("KAFKA_TOPICS", "test".to_string());
 
         let topics: Vec<String> = raw_topics
             .split(',')
@@ -68,44 +68,6 @@ impl Config {
             group_id: group_id.trim().to_string(),
             topics,
             auto_offset_reset,
-            enable_auto_commit,
-        })
-    }
-
-    pub fn from_value(
-        brokers: String,
-        group_id: String,
-        topics: Vec<String>,
-        auto_offset_reset: String,
-        enable_auto_commit: bool,
-    ) -> Result<Self, ConfigError> {
-        if brokers.trim().is_empty() {
-            return Err(ConfigError::EmptyValue("KAFKA_BROKERS"));
-        } else if group_id.trim().is_empty() {
-            return Err(ConfigError::EmptyValue("KAFKA_GROUP_ID"));
-        } else if auto_offset_reset.trim().is_empty() {
-            return Err(ConfigError::EmptyValue("KAFKA_AUTO_OFFSET_RESET"));
-        }
-        let topics = topics
-            .iter()
-            .map(|t| t.trim().to_string())
-            .filter(|t| !t.is_empty())
-            .collect::<Vec<String>>();
-        if topics.is_empty() {
-            return Err(ConfigError::EmptyValue("KAFKA_TOPICS"));
-        }
-
-        if auto_offset_reset.to_lowercase() != "earliest"
-            && auto_offset_reset.to_lowercase() != "latest"
-        {
-            return Err(ConfigError::InvalidOffsetReset(auto_offset_reset));
-        }
-
-        Ok(Self {
-            brokers,
-            group_id,
-            topics,
-            auto_offset_reset: auto_offset_reset.to_lowercase(),
             enable_auto_commit,
         })
     }
