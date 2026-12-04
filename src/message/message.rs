@@ -7,7 +7,10 @@ use crate::path::validation::sanitize_object_key;
 use serde::Deserialize;
 use std::fs;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
+static SEQUENCE_COUNTER: AtomicU64 = AtomicU64::new(0);
+
 /*
 incoming message : {
     type : file_path,
@@ -30,15 +33,19 @@ pub enum IncomingMessage {
     Csv { payload: String },
 }
 
-pub fn generate_new_path(extension: String) -> PathBuf {
-    let nanos: u128 = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_nanos();
-    let mut path = PathBuf::from("tmp/received_files/");
-    path.push(format!("pipe_{nanos}"));
-    path.set_extension(extension);
-    path
+pub fn generate_unique_filename(extension: &str) -> PathBuf {
+    let seq = SEQUENCE_COUNTER.fetch_add(1, Ordering::SeqCst);
+    let filename = format!(
+        "pipe_{}_{:06}.{}",
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos(),
+        seq,
+        extension
+    );
+
+    PathBuf::from("tmp/received_files").join(filename)
 }
 
 pub async fn process_path(
@@ -62,7 +69,7 @@ pub async fn process_path(
 }
 
 pub fn write_to_disk(payload: String, extension: String) -> Result<(), PipelineError> {
-    let path: PathBuf = generate_new_path(extension);
+    let path: PathBuf = generate_unique_filename(&extension);
     if let Some(parent) = path.parent() {
         if !parent.as_os_str().is_empty() {
             fs::create_dir_all(parent).map_err(FileError::from)?;
