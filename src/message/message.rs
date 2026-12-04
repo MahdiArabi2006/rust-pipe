@@ -1,7 +1,9 @@
 use crate::error::PipelineError;
 use crate::file::error::FileError;
+use crate::log::{LogType, logging};
 use crate::message::error::MessageError;
 use crate::minio::handler::MinioHandler;
+use crate::path::validation::sanitize_object_key;
 use serde::Deserialize;
 use std::fs;
 use std::path::PathBuf;
@@ -44,7 +46,17 @@ pub async fn process_path(
     minio_handler: &MinioHandler,
 ) -> Result<(), PipelineError> {
     let key = path.to_string_lossy();
-    let local_dest = PathBuf::from("tmp/received_files").join(key.to_string());
+    let base_dir = PathBuf::from("tmp/received_files");
+    let local_dest = sanitize_object_key(&key, &base_dir)?;
+    logging(
+        format!(
+            "Downloading MinIO object '{}' to '{}'",
+            key,
+            local_dest.display()
+        )
+        .as_str(),
+        LogType::INFO,
+    );
     minio_handler.download_to_file(&key, &local_dest).await?;
     Ok(())
 }

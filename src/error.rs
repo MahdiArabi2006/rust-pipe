@@ -3,6 +3,7 @@ use crate::file::error::FileError;
 use crate::kafka::error::Kafka_Error;
 use crate::message::error::MessageError;
 use crate::minio::error::MinioError;
+use crate::path::error::PathValidationError;
 use crate::rabbit_mq::error::RabbitmqError;
 use std::fmt;
 
@@ -14,6 +15,7 @@ pub enum PipelineError {
     Config(ConfigError),
     File(FileError),
     Message(MessageError),
+    Path(PathValidationError),
 }
 
 impl PipelineError {
@@ -21,6 +23,7 @@ impl PipelineError {
         match self {
             PipelineError::Config(_) => true,
             PipelineError::Message(_) => true,
+            PipelineError::Path(_) => true,
             PipelineError::Minio(minio_error) => minio_error.is_permanent(),
             PipelineError::Kafka(kafka_error) => kafka_error.is_permanent(),
             PipelineError::RabbitMQ(rabbitmq_error) => rabbitmq_error.is_permanent(),
@@ -38,6 +41,7 @@ impl fmt::Display for PipelineError {
             PipelineError::Config(e) => write!(f, "config error: {e}"),
             PipelineError::File(e) => write!(f, "file error: {e}"),
             PipelineError::Message(e) => write!(f, "message error: {e}"),
+            PipelineError::Path(e) => write!(f, "path validation error: {e}"),
         }
     }
 }
@@ -75,5 +79,11 @@ impl From<FileError> for PipelineError {
 impl From<MessageError> for PipelineError {
     fn from(err: MessageError) -> Self {
         Self::Message(err)
+    }
+}
+
+impl From<PathValidationError> for PipelineError {
+    fn from(err: PathValidationError) -> Self {
+        Self::Path(err)
     }
 }

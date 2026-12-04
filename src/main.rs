@@ -5,6 +5,7 @@ mod kafka;
 mod log;
 mod message;
 mod minio;
+mod path;
 mod rabbit_mq;
 use std::sync::Arc;
 use tokio::{self, runtime::Runtime};
