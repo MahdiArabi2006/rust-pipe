@@ -1,6 +1,7 @@
 use crate::config::rabbitmq::RabbitmqConfig;
 use crate::log::{LogType, logging};
 use crate::message::message::handle_incoming_message;
+use crate::minio::handler::MinioHandler;
 use crate::rabbit_mq::error::RabbitmqError;
 use futures_lite::StreamExt;
 use lapin::{
@@ -8,8 +9,9 @@ use lapin::{
     options::{BasicAckOptions, BasicNackOptions, BasicQosOptions, QueueDeclareOptions},
     types::FieldTable,
 };
+use std::sync::Arc;
 
-pub async fn run(config: RabbitmqConfig) -> Result<(), RabbitmqError> {
+pub async fn run(config: RabbitmqConfig, minio_handler: Arc<MinioHandler>) -> Result<(), RabbitmqError> {
     let connection = Connection::connect(&config.url, ConnectionProperties::default())
         .await
         .map_err(|e| RabbitmqError::Connection(e.to_string()))?;
@@ -78,7 +80,7 @@ pub async fn run(config: RabbitmqConfig) -> Result<(), RabbitmqError> {
             LogType::INFO,
         );
 
-        match handle_incoming_message(&raw_message).await {
+        match handle_incoming_message(&raw_message, &minio_handler).await {
             Ok(()) => {
                 if let Err(e) = delivery.ack(BasicAckOptions::default()).await {
                     logging(

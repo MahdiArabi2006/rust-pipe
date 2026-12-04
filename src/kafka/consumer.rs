@@ -8,8 +8,10 @@ use crate::kafka::error::Kafka_Error;
 use crate::log::{LogType, logging};
 use crate::message::error::MessageError;
 use crate::message::message::handle_incoming_message;
+use crate::minio::handler::MinioHandler;
+use std::sync::Arc;
 
-pub async fn run(config: Config) -> Result<(), PipelineError> {
+pub async fn run(config: Config, minio_handler: Arc<MinioHandler>) -> Result<(), PipelineError> {
     let mut client_config = ClientConfig::new();
     //TODO : change hard code configuration
     client_config
@@ -37,7 +39,7 @@ pub async fn run(config: Config) -> Result<(), PipelineError> {
             .payload()
             .ok_or_else(|| MessageError::EmptyPayload)?;
         let raw_message = std::str::from_utf8(payload).map_err(MessageError::from)?;
-        match handle_incoming_message(raw_message).await {
+        match handle_incoming_message(raw_message, &minio_handler).await {
             Ok(()) => {
                 if let Err(error) =
                     consumer.commit_message(&message, rdkafka::consumer::CommitMode::Async)

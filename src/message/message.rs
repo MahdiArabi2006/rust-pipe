@@ -3,10 +3,11 @@ use crate::config::minio;
 use crate::error::PipelineError;
 use crate::file::error::FileError;
 use crate::message::error::MessageError;
-use crate::minio::handler;
+use crate::minio::handler::{self, MinioHandler};
 use serde::Deserialize;
 use std::fs;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 /*
 incoming message : {
@@ -41,10 +42,10 @@ pub fn generate_new_path(extension: String) -> PathBuf {
     path
 }
 
-pub async fn process_path(path: PathBuf) -> Result<(), PipelineError> {
-    let minio_config = minio::MinioConfig::from_env().map_err(ConfigError::from)?;
-    let minio_handler = handler::MinioHandler::new(&minio_config);
-
+pub async fn process_path(
+    path: PathBuf,
+    minio_handler: &MinioHandler,
+) -> Result<(), PipelineError> {
     let key = path.to_string_lossy();
     let local_dest = PathBuf::from("tmp/received_files").join(key.to_string());
     minio_handler.download_to_file(&key, &local_dest).await?;
@@ -62,19 +63,25 @@ pub fn write_to_disk(payload: String, extension: String) -> Result<(), PipelineE
     Ok(())
 }
 
-async fn message_proccessing(message: IncomingMessage) -> Result<(), PipelineError> {
+async fn message_proccessing(
+    message: IncomingMessage,
+    minio_handler: &MinioHandler,
+) -> Result<(), PipelineError> {
     match message {
-        IncomingMessage::FilePath { path } => process_path(path).await,
+        IncomingMessage::FilePath { path } => process_path(path, minio_handler).await,
         IncomingMessage::Json { payload } => write_to_disk(payload, "json".to_string()),
         IncomingMessage::Csv { payload } => write_to_disk(payload, "csv".to_string()),
     }
 }
 
-pub async fn handle_incoming_message(raw_message: &str) -> Result<(), PipelineError> {
+pub async fn handle_incoming_message(
+    raw_message: &str,
+    minio_handler: &MinioHandler,
+) -> Result<(), PipelineError> {
     let value: serde_json::Value =
         serde_json::from_str(raw_message).map_err(|e| MessageError::JsonParsingError(e))?;
     let parsed: IncomingMessage =
         serde_json::from_value(value).map_err(|_| MessageError::InvalidType)?;
-    let _ = message_proccessing(parsed).await?;
+    let _ = message_proccessing(parsed, minio_handler).await?;
     Ok(())
 }
