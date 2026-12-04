@@ -11,8 +11,11 @@ use lapin::{
 };
 use std::sync::Arc;
 
-pub async fn run(config: RabbitmqConfig, minio_handler: Arc<MinioHandler>) -> Result<(), RabbitmqError> {
-    let connection = Connection::connect(&config.url, ConnectionProperties::default())
+pub async fn run(
+    config: RabbitmqConfig,
+    minio_handler: Arc<MinioHandler>,
+) -> Result<(), RabbitmqError> {
+    let connection = Connection::connect(config.url.as_str(), ConnectionProperties::default())
         .await
         .map_err(|e| RabbitmqError::Connection(e.to_string()))?;
 
@@ -28,7 +31,7 @@ pub async fn run(config: RabbitmqConfig, minio_handler: Arc<MinioHandler>) -> Re
 
     channel
         .queue_declare(
-            &config.queue,
+            config.queue.as_str(),
             QueueDeclareOptions {
                 durable: true,
                 ..QueueDeclareOptions::default()
@@ -40,8 +43,8 @@ pub async fn run(config: RabbitmqConfig, minio_handler: Arc<MinioHandler>) -> Re
 
     let mut consumer = channel
         .basic_consume(
-            &config.queue,
-            &config.consumer_tag,
+            config.queue.as_str(),
+            config.consumer_tag.as_str(),
             Default::default(),
             FieldTable::default(),
         )

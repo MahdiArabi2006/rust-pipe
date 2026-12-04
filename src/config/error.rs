@@ -7,6 +7,7 @@ pub enum ConfigError {
     InvalidBool { key: &'static str, value: String },
     InvalidOffsetReset(String),
     Var(VarError),
+    MissingField(&'static str),
 }
 
 impl fmt::Display for ConfigError {
@@ -29,6 +30,9 @@ impl fmt::Display for ConfigError {
             }
             ConfigError::Var(error) => {
                 write!(f, "Invalid environment variable error: {error}")
+            }
+            ConfigError::MissingField(key) => {
+                write!(f, "missing field in env '{key}'")
             }
         }
     }

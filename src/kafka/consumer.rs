@@ -11,16 +11,19 @@ use crate::message::message::handle_incoming_message;
 use crate::minio::handler::MinioHandler;
 use std::sync::Arc;
 
-pub async fn run(config: KafkaConfig, minio_handler: Arc<MinioHandler>) -> Result<(), PipelineError> {
+pub async fn run(
+    config: KafkaConfig,
+    minio_handler: Arc<MinioHandler>,
+) -> Result<(), PipelineError> {
     let mut client_config = ClientConfig::new();
     //TODO : change hard code configuration
     client_config
-        .set("bootstrap.servers", config.brokers)
-        .set("group.id", config.group_id)
-        .set("auto.offset.reset", config.auto_offset_reset)
+        .set("bootstrap.servers", config.brokers.into_inner())
+        .set("group.id", config.group_id.into_inner())
+        .set("auto.offset.reset", config.auto_offset_reset.as_str())
         .set(
             "enable.auto.commit",
-            if config.enable_auto_commit {
+            if config.enable_auto_commit.get() {
                 "true"
             } else {
                 "false"
@@ -28,7 +31,8 @@ pub async fn run(config: KafkaConfig, minio_handler: Arc<MinioHandler>) -> Resul
         );
 
     let consumer: StreamConsumer = client_config.create().map_err(Kafka_Error::from)?;
-    let topics_refrenses: Vec<&str> = config.topics.iter().map(|t| t.as_str()).collect();
+    let topics = config.topics.into_inner();
+    let topics_refrenses: Vec<&str> = topics.iter().map(|t| t.as_str()).collect();
     consumer
         .subscribe(&topics_refrenses)
         .map_err(Kafka_Error::from)?;

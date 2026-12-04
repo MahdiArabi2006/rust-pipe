@@ -14,20 +14,25 @@ pub struct MinioHandler {
 
 impl MinioHandler {
     pub fn new(config: &MinioConfig) -> Self {
-        let creds: Credentials =
-            Credentials::new(&config.access_key, &config.secret_key, None, None, "minio");
+        let creds: Credentials = Credentials::new(
+            config.access_key.as_str(),
+            config.secret_key.as_str(),
+            None,
+            None,
+            "minio",
+        );
 
         let s3_config = aws_sdk_s3::Config::builder()
             .behavior_version_latest()
-            .endpoint_url(&config.endpoint_url)
-            .region(Region::new(config.region.clone()))
+            .endpoint_url(config.endpoint_url.as_str())
+            .region(Region::new(config.region.clone().into_inner()))
             .credentials_provider(SharedCredentialsProvider::new(creds))
             .force_path_style(true)
             .build();
 
         Self {
             client: Client::from_conf(s3_config),
-            default_bucket: config.bucket.clone(),
+            default_bucket: config.bucket.clone().into_inner(),
         }
     }
 

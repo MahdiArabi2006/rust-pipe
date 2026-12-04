@@ -20,7 +20,7 @@ fn main() {
     };
     let minio_handler = Arc::new(minio::handler::MinioHandler::new(&minio_config));
 
-    let kafka_config = match config::kafka::KafkaConfig::form_env() {
+    let kafka_config = match config::kafka::KafkaConfig::from_env() {
         Ok(conf) => conf,
         Err(err) => panic!("kafka config errro: {}", err),
     };
