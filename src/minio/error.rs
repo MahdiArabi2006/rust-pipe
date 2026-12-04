@@ -18,7 +18,12 @@ impl MinioError {
     pub fn is_permanent(&self) -> bool {
         match self {
             MinioError::Io(e) => e.kind() == io::ErrorKind::NotFound,
-            MinioError::GetObject(_) => false,
+            MinioError::GetObject(msg) => {
+                // Parse S3 error codes
+                !msg.contains("RequestTimeout")
+                    && !msg.contains("ServiceUnavailable")
+                    && !msg.contains("SlowDown")
+            }
             MinioError::PutObject(_) => false,
             MinioError::Stream(_) => false,
             MinioError::FileTooLarge() => true,
