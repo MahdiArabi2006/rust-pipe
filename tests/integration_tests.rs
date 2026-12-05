@@ -3,11 +3,13 @@ mod integration_tests {
     use pipe::config::minio::MinioConfig;
     use pipe::message::message::handle_incoming_message;
     use pipe::minio::handler::MinioHandler;
+    use serial_test::serial;
     use std::fs;
     use std::path::PathBuf;
 
     fn setup_test_minio() -> MinioHandler {
-        
+        let _ = dotenvy::dotenv();
+
         // For integration tests, you'd use a real MinIO instance or mock
         let minio_config = match MinioConfig::from_env() {
             Ok(conf) => conf,
@@ -22,6 +24,7 @@ mod integration_tests {
     }
 
     #[tokio::test]
+    #[serial]
     async fn test_handle_json_message_end_to_end() {
         let minio = setup_test_minio();
         let message = r#"{"type": "json", "payload": "{\"test\": \"value\"}"}"#;
@@ -42,6 +45,7 @@ mod integration_tests {
     }
 
     #[tokio::test]
+    #[serial]
     async fn test_handle_csv_message_end_to_end() {
         let minio = setup_test_minio();
         let message = r#"{"type": "csv", "payload": "id,name\n1,test\n2,data\n"}"#;
@@ -53,6 +57,7 @@ mod integration_tests {
     }
 
     #[tokio::test]
+    #[serial]
     async fn test_handle_invalid_json_message() {
         let minio = setup_test_minio();
         let message = r#"{"type": "json", "payload": "{invalid json}"}"#;
@@ -64,6 +69,7 @@ mod integration_tests {
     }
 
     #[tokio::test]
+    #[serial]
     async fn test_handle_malformed_message() {
         let minio = setup_test_minio();
         let message = r#"{"invalid": "structure"}"#;
@@ -75,6 +81,7 @@ mod integration_tests {
     }
 
     #[tokio::test]
+    #[serial]
     async fn test_handle_empty_payload_message() {
         let minio = setup_test_minio();
         let message = r#"{"type": "json", "payload": ""}"#;
@@ -86,6 +93,7 @@ mod integration_tests {
     }
 
     #[tokio::test]
+    #[serial]
     async fn test_multiple_messages_sequence() {
         let minio = setup_test_minio();
 
@@ -111,6 +119,7 @@ mod integration_tests {
     }
 
     #[tokio::test]
+    #[serial]
     async fn test_concurrent_message_processing() {
         use tokio::task::JoinSet;
 
@@ -137,6 +146,7 @@ mod integration_tests {
     }
 
     #[tokio::test]
+    #[serial]
     async fn test_message_with_large_payload_near_limit() {
         let minio = setup_test_minio();
 
@@ -155,6 +165,7 @@ mod integration_tests {
     }
 
     #[tokio::test]
+    #[serial]
     async fn test_message_persistence_verification() {
         let minio = setup_test_minio();
         let test_data = r#"{"name": "test", "value": 42}"#;
@@ -183,6 +194,7 @@ mod integration_tests {
     }
 
     #[tokio::test]
+    #[serial]
     async fn test_csv_validation_in_pipeline() {
         let minio = setup_test_minio();
 
@@ -192,16 +204,15 @@ mod integration_tests {
 
         // Invalid CSV (no header)
         let invalid_message = r#"{"type": "csv", "payload": ""}"#;
-        assert!(
-            handle_incoming_message(invalid_message, &minio)
-                .await
-                .is_err()
-        );
+        assert!(handle_incoming_message(invalid_message, &minio)
+            .await
+            .is_err());
 
         cleanup_test_files();
     }
 
     #[tokio::test]
+    #[serial]
     async fn test_unicode_data_persistence() {
         let minio = setup_test_minio();
 

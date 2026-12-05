@@ -153,7 +153,7 @@ mod message_tests {
         let result = write_to_disk(payload, "json".to_string());
         assert!(result.is_err());
 
-        if let Err(PipelineError::Message(MessageError::JsonParsingError(_))) = result {
+        if let Err(PipelineError::File(FileError::Json(_))) = result {
             // Expected
         } else {
             panic!("Expected JsonParsingError");
@@ -225,16 +225,6 @@ mod message_tests {
 
         // Cleanup
         let _ = fs::remove_dir_all("tmp/received_files");
-    }
-
-    #[test]
-    fn test_handle_incoming_message_invalid_json_format() {
-        let raw_message = "not a json";
-        let result = tokio_test::block_on(async {
-            // We can't test this without a real MinioHandler, but we can test the parsing part
-            let parsed: Result<serde_json::Value, _> = serde_json::from_str(raw_message);
-            assert!(parsed.is_err());
-        });
     }
 
     #[test]
@@ -318,5 +308,3 @@ mod message_tests {
         let _ = fs::remove_dir_all("tmp/received_files");
     }
 }
-
-// Add tokio-test to Cargo.toml for async tests
