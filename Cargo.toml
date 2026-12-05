@@ -16,3 +16,9 @@ aws-sdk-s3 = "1"
 dotenvy = "0.15"
 lapin = "2"
 futures-lite = "2"
+
+[dev-dependencies]
+tokio-test = "0.4"
+mockall = "0.12"
+proptest = "1.4"
+serial_test = "3.0"
