@@ -46,7 +46,7 @@ proptest! {
 
     #[test]
     fn test_message_payload_size_boundary(size in 1..200_000_000usize) {
-        use pipe::message::message::write_to_disk;
+        use pipe::file::handler::write_to_disk;
         use pipe::message::message::MAX_PAYLOAD_SIZE;
 
         // Skip very large sizes that would consume too much memory
@@ -78,7 +78,7 @@ proptest! {
 
     #[test]
     fn test_filename_generation_always_has_extension(ext in "[a-z]{2,5}") {
-        use pipe::message::message::generate_unique_filename;
+        use pipe::file::handler::generate_unique_filename;
 
         let filename = generate_unique_filename(&ext);
         let filename_str = filename.to_string_lossy();
@@ -98,7 +98,7 @@ proptest! {
 
         let csv = format!("{}\n{}\n", header, data_rows.join("\n"));
 
-        use pipe::message::message::write_to_disk;
+        use pipe::file::handler::write_to_disk;
         let result = write_to_disk(csv.clone(), "csv".to_string());
 
         // Cleanup immediately after test
@@ -198,7 +198,8 @@ mod property_edge_cases {
 
     #[test]
     fn test_boundary_payload_sizes() {
-        use pipe::message::message::{MAX_PAYLOAD_SIZE, write_to_disk};
+        use pipe::file::handler::write_to_disk;
+        use pipe::message::message::MAX_PAYLOAD_SIZE;
 
         let sizes = vec![MAX_PAYLOAD_SIZE - 1, MAX_PAYLOAD_SIZE, MAX_PAYLOAD_SIZE + 1];
 

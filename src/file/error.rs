@@ -5,14 +5,13 @@ use std::io;
 pub enum FileError {
     Io(io::Error),
     Json(serde_json::Error),
-    Csv(csv::Error),
-    EmptyContent,
+    Csv(),
 }
 
 impl FileError {
     pub fn is_permanent(&self) -> bool {
         match self {
-            FileError::Json(_) | FileError::Csv(_) => true,
+            FileError::Json(_) | FileError::Csv() => true,
             _ => false,
         }
     }
@@ -22,9 +21,8 @@ impl fmt::Display for FileError {
     fn fmt(&self, format: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             FileError::Io(error) => write!(format, "I/O error: {error}"),
-            FileError::EmptyContent => write!(format, "content is empty"),
             FileError::Json(error) => write!(format, "JSON parse error: {error}"),
-            FileError::Csv(error) => write!(format, "CSV parse error: {error}"),
+            FileError::Csv() => write!(format, "CSV parse error"),
         }
     }
 }
@@ -40,11 +38,5 @@ impl From<io::Error> for FileError {
 impl From<serde_json::Error> for FileError {
     fn from(error: serde_json::Error) -> Self {
         FileError::Json(error)
-    }
-}
-
-impl From<csv::Error> for FileError {
-    fn from(error: csv::Error) -> Self {
-        FileError::Csv(error)
     }
 }

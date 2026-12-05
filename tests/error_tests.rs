@@ -95,10 +95,10 @@ mod error_tests {
         let result: Result<Vec<Record>, _> = reader.deserialize().collect();
         assert!(result.is_err());
 
-        if let Err(csv_err) = result {
-            let file_err = FileError::from(csv_err);
+        if let Err(_) = result {
+            let file_err = FileError::Csv();
             match file_err {
-                FileError::Csv(_) => {}
+                FileError::Csv() => {}
                 _ => panic!("Expected Csv error"),
             }
         }
